@@ -1,6 +1,6 @@
 # Build brief for the agent
 
-You're an AI coding agent, and a seller has asked you to build this playbook on their accounts. Read all 9 other files first, whole. This file is the order to build in and the limits to hold.
+You're an AI coding agent, and a seller has asked you to build this playbook on their accounts. Read all 10 other files first, whole. This file is the order to build in and the limits to hold.
 
 ## Ask the seller first
 
@@ -14,7 +14,7 @@ Before any code:
 4. Does the repricer raise prices to max on a schedule? At what times?
 5. Which strategies exist, and what are each one's min and max rules?
 6. Which listings are priced high on purpose?
-7. What may the code change with no approval? Our answer was: typed min and max, upward only, and shipping costs that don't raise a price.
+7. What may the code change with no approval? Our answer was: typed min and max, upward only, and shipping costs that don't raise a price. Later the owner added one case that can lower a price: rule 4, on listings with no buy box.
 8. Where will it run, and where do secrets live?
 
 ## Limits that hold from the first minute
@@ -81,6 +81,12 @@ Send the first cards capped at 5.
 ### 11. Gap release, then switch-on
 
 Both reuse the approval loop. The switch-on finder goes last because it has the most ways to cut a price by accident.
+
+### 12. Rule 4, in log mode
+
+Build it last, after rules 1 to 3 have run live for a while. Give it a switch with off, log and live. Run it in log mode for a day and count its log lines against the listings with no buy box: every one should have a line or a stated reason for a skip.
+
+Go live on a handful of listings the seller picks, and read each price back after one cycle. We haven't got past log mode ourselves, so you're on unproven ground here.
 
 ## How to report
 

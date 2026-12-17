@@ -4,7 +4,11 @@ This system is new. Here's what's missing, roughly in order of what we think it'
 
 ## Rules we know we need
 
-**The looser sellout max in the runner.** [02-runner-rules.md](02-runner-rules.md) describes rule 2 as taking the typed max off after a sellout. Our runner still raises the max only as far as the next seller. The change is queued.
+**Rule 4, live.** The no-buy-box rule in [02-runner-rules.md](02-runner-rules.md) runs in log mode only. It hasn't written a price. Three parts of it are missing: a Discord notice when it holds after 3 cuts, a card for a bigger drop to Amazon's threshold, and anything for a listing with no good seller and no typed max (it stays at the cap until somebody types one). Strategies that don't compete against the buy box only are skipped.
+
+**The dip guard.** Proposed after mistake 20 in [06-mistakes.md](06-mistakes.md), not built. Every finder and rule 4 would read 30 days of buy box history and hold when today's buy box is a fresh dip.
+
+**A rule from the backtest.** [09-findings.md](09-findings.md) has an early result: who is priced under you and how fast the market sells says more about a sale than your gap to the lowest seller. No rule uses it yet.
 
 **Buy costs for listings that have none.** The biggest gap. Every finder skips a listing with no cost, and those listings sit at the strategy's automatic max.
 
@@ -26,6 +30,9 @@ A few listings get rewritten by the runner every cycle. The write is the same va
 
 - **Sales against Amazon by region.** Buy box history shows one location. We know we win regional buy boxes against Amazon and haven't counted how often, or at what price.
 - **The 10% gap threshold.** Picked, never tuned.
+- **Rule 2 on a real sellout.** The looser max is in the runner. When we last checked it hadn't fired.
+- **Rule 4's numbers.** 96 hours, 90% feedback, 20 ratings, the 5% step to Amazon's threshold. Picked, never tuned.
+- **Why a listing has no buy box.** Amazon doesn't say. Our causes in [09-findings.md](09-findings.md) are readings of the offer data.
 - **The 30% reach.** Same.
 - **What the scheduled raise costs** on listings that never hold the buy box. They spend part of every day priced at max.
 - **The expected price on a card.** It's "match the lowest seller". The repricer decides the real one, and we haven't compared them across cards.

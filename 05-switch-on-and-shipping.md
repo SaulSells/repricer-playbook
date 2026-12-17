@@ -41,6 +41,7 @@ So the rule now is:
 
 - Strategy cap is **under** today's price (it would cut): type a max at today's price.
 - Strategy has **no cap rule**: type a max at today's price.
+- The listing has **no buy box**: type a max at today's price. A buy-box-only strategy would otherwise send it to the cap (mistake 18 in [06-mistakes.md](06-mistakes.md)).
 - Otherwise: leave the max empty and let the strategy's cap be the ceiling. The cap still guards against a runaway high price.
 - A max the owner already typed is kept as it is.
 

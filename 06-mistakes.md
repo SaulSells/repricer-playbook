@@ -109,3 +109,31 @@ Every price read at its max, and the cards that came out were wrong.
 Rule 1 held floors over "lowballs" that had been there for 3 months.
 
 **Rule:** the gap-release card and the 30-day pause.
+
+## Added 2026-12-17
+
+### 18. Left listings parked at the strategy cap
+
+A batch of switch-on cards was approved. A few of those listings had no buy box and no typed max, so the repricer sent each price to the strategy's cap, far over the market.
+
+We saw it and left them there on purpose, as the test set for rule 4. Amazon deactivated them for a high price error that same evening, a little over an hour after the switch-on. The one listing where a max had been typed by hand stayed active.
+
+**Rule:** never leave a listing at the strategy cap, even as a test. A switch-on for a listing with no buy box types a max in the same write. A listing with repricing on and no buy cost sits at the cap the same way (mistake 4).
+
+### 19. A stale cost cache, caught in log mode
+
+Rule 4 first read each listing's cost and floor from a snapshot file that was a day old. Most of the no-buy-box listings weren't in it. The rule would have skipped them without a word and looked like it was working.
+
+Log mode showed it before anything was written.
+
+**Rule:** a new rule runs in log mode first, and you count its log lines against the listings it should cover. Cost and floor come from the live listing, cached for a few hours at most.
+
+### 20. Matched a dip that was under an hour old
+
+A switch-on card was approved, and the repricer matched the buy box. The unit sold within the hour.
+
+The buy box had sat at one level for over a month, held by FBA sellers. They sold out that evening, and it fell to the next seller's much lower price. The card was applied under an hour after the fall, and the sale went through well under the price the listing had held for a month.
+
+FBA sellers leaving is a sellout. That's the time to hold or raise. We cut.
+
+**Rule (proposed, not built):** a dip guard. Before any card or rule lowers a price, read 30 days of buy box history. When today's buy box is 8% or more under its usual level and under 3 days old, hold at the usual level with a typed min just under it, and say so on the card. The 8% and the 3 days are guesses.

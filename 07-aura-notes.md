@@ -18,6 +18,25 @@ On our strategies Aura matches the lowest competitor or the buy box, floored at 
 
 A strategy carries its own min and max rules (for example "min: 20% margin, max: 30% margin"). The listing shows the floor the strategy worked out as `auto_min_price`. Runner rule 1 skips a listing when its new floor would be under that.
 
+## What a strategy can compete against
+
+These are the settings Aura showed us in December 2026.
+
+**Competition types:** buy box only, lowest overall, lowest FBA, lowest merchant-fulfilled, lowest FBA then merchant-fulfilled, lowest FBA then buy box. There's no "buy box, then lowest offer" type. That missing type is why runner rule 4 exists.
+
+**Filters on who counts as a competitor:** featured offers only, exclude Amazon, exclude back-ordered offers, exclude by feedback rating, exclude by handling time in days. The feedback filter takes a rating percentage and has no minimum number of ratings, so a seller with 2 perfect ratings passes it.
+
+**No competition.** On a buy-box-only strategy this setting is labelled "When the Buy Box is suppressed". The choices: use the max price, use the min price, don't reprice, or a custom price (a fixed amount or a percent off the current, min or max price). The custom choice is a blind step down toward the floor.
+
+Ours were set to "use the max price". With no buy box, each of those listings sat at its typed max or, with none typed, at the strategy cap.
+
+What we saw on other strategy types with no buy box:
+
+- A lowest-overall strategy priced at the lowest offer.
+- Aura's AI strategy has an option to lower the price step by step until the buy box comes back. With a buy cost, those listings sat at the floor or just under Amazon's threshold. With no buy cost, they sat at the cap.
+
+Aura's listing record copies Amazon's buy box state. It was stale on one of our listings, so read that state from SP-API.
+
 ## Field quirks
 
 - A single listing read returns `strategy` as an object. The list view returns `strategy_id`. Normalise it in your client.

@@ -1,8 +1,10 @@
-# The 3 runner rules
+# The runner rules
 
-These run every 5 minutes with no approval. Each one raises a typed min or loosens a typed max, remembers the value it replaced, and puts that value back when the reason is gone.
+These run every 5 minutes with no approval. Each one sets a typed min or a typed max, remembers the value it replaced, and puts that value back when the reason is gone.
 
-All 3 only ever move a price **up**. Anything that lowers a floor is a card (see [03-floor-finder.md](03-floor-finder.md)).
+Rules 1 to 3 only ever move a price **up**. Rule 4 can set a lower price, on one kind of listing: no buy box, and the repricer has parked the price at its max. Anything that lowers a floor is still a card (see [03-floor-finder.md](03-floor-finder.md)).
+
+Rules 1 to 3 are live. Rule 4 runs in log mode and hasn't written a price yet.
 
 ## Rule 1: the gap
 
@@ -54,13 +56,82 @@ Keep a typed max in 2 cases, raised well clear of the next seller:
 
 One thing to weigh: the max is also where the price goes when no other seller is left, and where it jumps in a scheduled raise window (see [07-aura-notes.md](07-aura-notes.md)). A looser max makes that jump bigger.
 
-Our runner still runs the first version. The looser rule above is the design we're moving it to.
+The runner has run this version since mid-December 2026. When we last checked it hadn't fired on a real sellout, so it has passed its tests and is unproven live.
 
 This rule needs memory. To know a seller left, the runner has to remember who was on the ladder last cycle and at what price.
 
 ## Rule 3: the Amazon sellout
 
 The same as rule 2, flagged separately when the seller who left is Amazon. It gets its own label in the log because it's the biggest single price event a listing has: Amazon out of stock usually means the buy box price jumps.
+
+## Rule 4: no buy box
+
+**Status: log mode only as of 2026-12-17.** It has passed its rule tests and cycle tests. It hasn't written a live price. Read this section as a design we haven't proven.
+
+**The problem.** Amazon sometimes shows no buy box on a listing, most often, by our reading, because it judges every offer too expensive. A strategy that competes against the buy box only has nothing left to price against, so it falls back to its "no competition" setting. On our strategies that setting was "use the max price".
+
+So each of those listings sat at its max. Where a person had typed a max, that was the price. Where no max was typed, the price went to the strategy's cap, which can be far over the market.
+
+A price parked at the cap does damage fast. See mistake 18 in [06-mistakes.md](06-mistakes.md).
+
+**The lever.** With no buy box on a buy-box-only strategy, the typed max is the price. The runner can set the price by typing a max, and the strategy stays as it is.
+
+**When:** Amazon's offer summary has no buy box price for the listing, repricing is on, the strategy competes against the buy box only, and the repricer has a buy cost and a floor for it.
+
+**Do:** type a max that matches the lowest **good** seller.
+
+A good seller passes all of these:
+
+- The offer is featured (eligible for the buy box).
+- It's in stock now. A backorder or a future ship date fails.
+- It ships in 96 hours or less.
+- The seller has 90% or better feedback from 20 or more ratings. Amazon passes without the feedback test.
+
+**Why filter.** On a listing with no buy box, the cheapest offer is often one a buyer won't pick: backordered, or from a seller with 3 ratings. Many of our no-buy-box listings had a low seller like that. Price against them and you give money away to beat an offer that was never going to get the sale.
+
+A made-up example. Your floor is $30.00 and the strategy cap has the price parked at $95.00.
+
+| Seller | Landed price | Good? |
+|---|---|---|
+| Seller 1 | $31.00 | No: 3 ratings |
+| Seller 2 | $38.50 | No: backordered |
+| Seller 3 | $44.00 | Yes |
+| Seller 4 | $45.50 | Yes |
+
+The rule types a max of $44.00. Sellers 1 and 2 are ignored.
+
+**The gap among good sellers.** Rule 1's test runs again here, on the good sellers only. When the lowest good seller is 10% or more under the next good seller and isn't Amazon, the max matches the next one.
+
+**The floor.** The max never goes under the floor: the typed min if there is one, else the strategy's own floor. When the good sellers are all under the floor, the max sits at the floor.
+
+**Amazon's threshold.** Amazon's offer summary sometimes carries a competitive price threshold. At or under it, the buy box can come back. The rule goes 1 cent under that threshold by itself only when that price is at or over the floor and within 5% of the target. A bigger drop to win the buy box back is the owner's call. That would be a card, and the card isn't built.
+
+**The 1% band.** The rule rewrites the max only when the target has moved more than 1%. Smaller moves are left alone, so the runner doesn't write to the repricer every cycle.
+
+**The hold after 3 cuts.** When one seller has made the rule cut 3 times inside 24 hours, it stops following that seller and holds. Two bots walking each other down is the thing this stops. Today the hold only prints a log line. A Discord notice for it isn't built.
+
+**Release.** When the buy box has been back for 2 cycles in a row, the max that was typed before comes back (or the max is cleared, if there was none). We wait 2 cycles because a buy box can flicker.
+
+**Hands off.** When a person changes the max the rule typed, the rule leaves that listing alone until the buy box has come back once. The owner's number wins.
+
+**Rules 1 to 3 stand down** on a listing rule 4 runs. They give back whatever they hold first. Without this, a sellout could clear the max and send the price to the cap.
+
+**Skip the rule when:**
+
+- No seller passes the filter. Know what this means: a listing with no good seller and no typed max stays at the cap. Somebody has to type a max on it by hand.
+- The repricer has no buy cost or no floor for the listing.
+- Repricing is off.
+- The strategy doesn't compete against the buy box only. A lowest-offer strategy already prices against the lowest seller with no buy box, and the typed max isn't the price there.
+
+**Read the buy box from Amazon.** Use the offer summary from SP-API. The repricer keeps its own "has a buy box" flag, and ours was stale on one listing.
+
+**Log mode before live.** The rule has a switch file with 3 modes (off, log, live) and a list of listings it may act on. In log mode it writes one line per no-buy-box listing per cycle with the max it would type, and writes nothing to the repricer.
+
+Our plan is 24 hours of log, then a read of 2 things: how often each target moves by more than 1% in a day, and whether any target is under a floor. If that's clean, it goes live on a handful of listings, and we read each price back after one cycle.
+
+Log mode has already paid for itself. It caught a stale cost cache before any write (mistake 19).
+
+The numbers here (96 hours, 90%, 20 ratings, 5%, 3 cuts, 2 cycles) are ours and untuned.
 
 ## How the rules remember
 
@@ -75,6 +146,12 @@ gap_band          the distance between min and max to keep
 sellout_max_set   rule 2 or 3 raised or cleared the max
 sellout_gone      the sellers whose leaving triggered it, and their old prices
 orig_max          the typed max before either rule first raised it
+nobb_max_set      rule 4 typed the max
+nobb_max          the value rule 4 typed
+nobb_orig_max     the typed max before rule 4
+nobb_bb           cycles the buy box has been back
+nobb_cuts         the time and the seller behind each cut, for the 3-cut hold
+nobb_hands_off    a person changed rule 4's max; wait for the buy box
 ```
 
 **A flag has exactly one meaning: "the repricer holds a value this runner wrote."**
@@ -90,6 +167,8 @@ A failed write, a dry run, a listing with repricing off: the copy is thrown away
 Our first version got this wrong. It ran the rules once as a trial, and the trial flipped the flags. By the time the real pass ran, the record already said "released", so the release was never written to the repricer. Listings sat on floors the runner believed it had removed.
 
 **Two rules share the max.** Rule 1 and rule 2 can both raise it. So `orig_max` is recorded once, before the first raise by either rule, and the max goes back to it only when neither rule still holds it.
+
+Rule 4 keeps its own record of the max, and rules 1 to 3 are off while it runs, so it never shares.
 
 ## Test it twice
 

@@ -8,6 +8,8 @@ Our repricer matches the lowest competitor or the buy box, stops at the min and 
 
 This keeps the blast radius small. A bug in our code can set a bad min or max on a listing. It can't invent a price, and the repricer's own strategy floor still sits under everything.
 
+One exception: on a listing with no buy box, the typed max can become the price. Runner rule 4 is built on that (see [02-runner-rules.md](02-runner-rules.md)).
+
 ## The parts
 
 | Part | Runs | Writes to the repricer? |

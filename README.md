@@ -2,7 +2,7 @@
 
 A set of rules that sit on top of an Amazon repricer you already pay for. They do 2 jobs:
 
-1. **Set a listing's min and max by themselves** when the offer ladder says the repricer is about to do something dumb (chase a lone lowball, stay capped after the cheap sellers sold out).
+1. **Set a listing's min and max by themselves** when the offer ladder says the repricer is about to do something dumb (chase a lone lowball, stay capped after the cheap sellers sold out, sit at the max when the buy box is gone).
 2. **Send you a card on Discord** for every bigger change (lower a floor, switch repricing on, add a shipping cost). Nothing happens until you tap the check. One tap, one write.
 
 We run this on our FBM listings with the Aura repricer. The rules work with any repricer that has a typed min, a typed max and strategies. One file holds what is specific to Aura.
@@ -35,13 +35,14 @@ There's no code in this repo. Every account is wired differently, and an agent w
 | File | What it holds |
 |---|---|
 | [01-how-it-fits.md](01-how-it-fits.md) | The parts and who is allowed to change what |
-| [02-runner-rules.md](02-runner-rules.md) | The 3 rules that run by themselves, and how they remember what they wrote |
+| [02-runner-rules.md](02-runner-rules.md) | The 4 rules that run by themselves (rule 4 is in log mode), and how they remember what they wrote |
 | [03-floor-finder.md](03-floor-finder.md) | How to find the right floor for a listing that isn't selling, with the measured buy box table |
 | [04-approval-loop.md](04-approval-loop.md) | The Discord card: tap, apply once, read back, never resend |
 | [05-switch-on-and-shipping.md](05-switch-on-and-shipping.md) | Turning repricing on safely; giving every listing a shipping cost |
 | [06-mistakes.md](06-mistakes.md) | What went wrong and the rule each mistake produced |
 | [07-aura-notes.md](07-aura-notes.md) | Aura only: sign-in, fields, quirks |
 | [08-not-built-yet.md](08-not-built-yet.md) | The gaps we know about |
+| [09-findings.md](09-findings.md) | What the data showed: no buy box, coverage, inactive listings, an early backtest |
 | [BUILD.md](BUILD.md) | Hand this one to your agent: build order, tests, safety limits |
 
 ## How to start with your agent
